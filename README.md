@@ -53,12 +53,13 @@ Python は [python.org](https://www.python.org/downloads/) からインストー
 
 1. このページの **Code → Download ZIP**（または `git clone`）
 2. 好きな場所に展開（例：`C:\Users\<名前>\Desktop\TaskBoard`）
-3. **`Install.vbs`** をダブルクリック
-   - デスクトップに「タスクボード」のショートカットが作られます
-   - 「Windows起動時に自動で立ち上げますか？」に答えると自動起動も設定できます
-   - そのままアプリが起動します
+3. **`Install.vbs`** をダブルクリック → セットアップ画面が開きます
+   - 「デスクトップにショートカットを作成」
+   - 「Windows 起動時に自動起動する」（いつでもオフにできます）
+   - 「タスクボードを起動して閉じる」
 
 以降は、デスクトップのショートカットから起動します。
+設定を変えたくなったら、いつでも `Install.vbs` を開き直してください。
 
 ## 使い方
 
@@ -103,12 +104,12 @@ Python は [python.org](https://www.python.org/downloads/) からインストー
 | `data.backup.json` | 保存のたびに書き出される1世代前のバックアップ |
 
 アンインストールはフォルダごと削除してください（デスクトップとスタートアップのショートカットも削除）。
-`Startup-Toggle.vbs` を実行すると、自動起動の登録／解除を切り替えられます。
+自動起動のオン／オフは `Install.vbs` のセットアップ画面からいつでも切り替えられます。
 
 ## 仕組み
 
 ```
-TaskBoard.vbs  →  pythonw server.py
+TaskBoard.vbs  →  pythonw server.py        （Install.vbs → setup.py はセットアップ画面）
                    ├ ローカルHTTPサーバ  127.0.0.1:51793（埋まっていれば51794〜）
                    │   └ index.html と /api/* を配信、data.json に保存
                    └ tkinter のミニバー（枠なし・常に最前面）
@@ -135,6 +136,16 @@ Microsoft Store 版の Python でも動きますが、通常のインストー�
 
 **文字やアイコンが小さい／大きい**
 画面のDPI倍率に合わせて自動調整しています（高DPI環境で検証済み）。サイズは `server.py` の `MiniBar.W` / `MiniBar.HGT` で変更できます。
+
+## 開発メモ
+
+Windows ならではの落とし穴をいくつか踏んでいるので、改造する方のために残しておきます。
+
+- **`.vbs` は ASCII のみ**。Windows Script Host は `.vbs` を ANSI として読むため、UTF-8 の日本語を書くとコンパイルエラーになります（Shift_JIS 誤読で `\` を含む文字が文字列を壊す）。日本語 UI は Python 側（`setup.py` / `server.py`）に置いています
+- **Edge / Chrome の `--app` ウィンドウからは細いバーを作れない**。`WS_CAPTION` を外しても独自のタイトルバーを描くため、ミニバーは tkinter のネイティブウィンドウ（`overrideredirect`）にしています
+- **Tk のフォントはピクセル指定（負値）で**。ポイント指定だと高DPI環境で2倍の大きさになります。座標も `GetDpiForSystem()/96` を掛けています
+- **Windows 11 に "Segoe UI Symbol" は無い**。アイコン文字が空白で描画されるため、ミニバーのアイコンは Canvas に線と矩形で描いています
+- **ポートは占有を前提にしない**。`allow_reuse_address` が有効だと、後から同じポートに bind した別プロセスに横取りされます。応答が自分のものかを `/api/ping` の識別印で確認しています
 
 ## ライセンス
 
