@@ -1,0 +1,15 @@
+# 個人のタスクデータ（公開しない）
+data.json
+data.backup.json
+*.tmp
+
+# Edge のアプリウィンドウ用プロファイル
+.browser/
+
+# Python
+__pycache__/
+*.pyc
+
+# OS
+Thumbs.db
+desktop.ini
