@@ -22,7 +22,7 @@ MINI_VISIBLE = [True]
 
 DEFAULT = {"tasks": [], "history": [], "archive": [],
            "settings": {"onlyDone": False, "autoDone": True, "miniPos": None,
-                        "mainLaunched": False, "miniAuto": False, "lastRoll": None,
+                        "mainLaunched": False, "miniAuto": False, "lastRoll": None, "uiV2": False,
                         "nextDay": True}}
 
 # ------------------------------------------------------------------ Win32
@@ -62,6 +62,11 @@ if IS_WIN:
     def focus(h):
         u32.ShowWindow(wintypes.HWND(h), SW_RESTORE); u32.SetForegroundWindow(wintypes.HWND(h))
 
+    def place_window(h, x, y, w, hh):
+        SWP_NOZORDER, SWP_NOACTIVATE = 0x0004, 0x0010
+        u32.SetWindowPos(wintypes.HWND(h), None, int(x), int(y), int(w), int(hh),
+                         SWP_NOZORDER | SWP_NOACTIVATE)
+
     def close_win(h):
         u32.PostMessageW(wintypes.HWND(h), WM_CLOSE, 0, 0)
 
@@ -75,11 +80,14 @@ else:
     def find_hwnd(t): return 0
     def work_area(): return (0, 0, 1280, 800)
     def focus(h): pass
+    def place_window(h, x, y, w, hh): pass
     def close_win(h): pass
     def alive(h): return False
     def sys_dpi(): return 96
 
 HWNDS = {"main": 0}
+MAIN_SIZE = (560, 730)      # 本体ウィンドウの既定サイズ（論理px）
+PENDING_SIZE = [None]       # 次に開いたときに適用するサイズ
 
 
 def find_browser():
@@ -103,15 +111,20 @@ def open_main():
         return False
     with _lock:
         d = load()
-        first = not d["settings"].get("mainLaunched")
+        # 初回、または UI を作り直したとき（カレンダー対応版）は既定サイズで開き直す
+        first = not d["settings"].get("mainLaunched") or not d["settings"].get("uiV2")
         d["settings"]["mainLaunched"] = True
+        d["settings"]["uiV2"] = True
         save(d)
     args = [br, "--app=http://127.0.0.1:%d/index.html" % PORT, "--user-data-dir=" + PROFILE,
             "--no-first-run", "--no-default-browser-check", "--disable-sync",
             "--no-service-autorun", "--disable-background-networking",
             "--disable-features=Translate,msEdgeSidebar,msImplicitSignin"]
     if first:
-        args += ["--window-size=340,430", "--window-position=900,70"]
+        # Edge が既に起動中だと --window-size は無視されるので、
+        # ウィンドウが現れた時点で自分でサイズを合わせる（/api/win/setup）
+        PENDING_SIZE[0] = MAIN_SIZE
+        args += ["--window-size=%d,%d" % MAIN_SIZE, "--window-position=350,10"]
     subprocess.Popen(args, creationflags=(0x00000008 | 0x08000000) if IS_WIN else 0, close_fds=True)
     return True
 
@@ -289,6 +302,17 @@ class H(BaseHTTPRequestHandler):
                     for t in d["tasks"]:
                         if t.get("id") == body.get("id"):
                             t["done"] = not t.get("done")
+                elif op == "restore":          # アーカイブ済みタスクを未完了に戻す
+                    keep = []
+                    for a in d.get("archive", []):
+                        if a.get("id") == body.get("id"):
+                            a.pop("archivedOn", None)
+                            a["done"] = False
+                            a["open"] = False
+                            d["tasks"].append(a)
+                        else:
+                            keep.append(a)
+                    d["archive"] = keep
                 save(d)
             CMDQ.put(("reload", None))
             return self._json({"ok": True})
@@ -302,6 +326,14 @@ class H(BaseHTTPRequestHandler):
                     break
                 time.sleep(0.08)
             HWNDS["main"] = h
+            if h and PENDING_SIZE[0]:
+                dpr = float(body.get("dpr") or 1)
+                w = int(PENDING_SIZE[0][0] * dpr)
+                hh = int(PENDING_SIZE[0][1] * dpr)
+                wl, wt, wr, wb = work_area()
+                hh = min(hh, wb - wt - int(16 * dpr))
+                place_window(h, wl + ((wr - wl) - w) // 2, wt + int(8 * dpr), w, hh)
+                PENDING_SIZE[0] = None
             return self._json({"ok": bool(h)})
 
         if p == "/api/win/main":

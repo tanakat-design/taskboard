@@ -5,15 +5,21 @@
 
 ![ミニバー](docs/mini-bar.png)
 
-バーをクリックすると、画面の約1/8サイズの本体ウィンドウが開きます。
+バーをクリックすると本体ウィンドウが開きます。
 
 ![本体ウィンドウ](docs/main-window.png)
+
+**カレンダー**タブでは、月ごとの予定と実績を一覧できます。完了したタスクは取り消し線付きで残り、
+先の日付に登録した予定もそのまま並びます。日付をクリックすれば、その日のタスクに切り替わります。
+
+![カレンダー](docs/calendar.png)
 
 ---
 
 ## 特徴
 
 - **常に最前面のミニバー** … タスクを1件ずつ表示。丸ボタンでその場で完了、`‹ ›`（またはホイール）で送り、ドラッグでどこへでも移動。枠なしのネイティブウィンドウなので、タスクバーのすぐ上に貼り付けておけます
+- **月カレンダー** … 1か月の予定と実績を一覧。マスにタスク名が並び、完了は取り消し線、日報を保存した日には印が付きます。月の合計（完了／未完了／予定）も表示
 - **日報の自動生成** … 「当日の結果」＋「翌日の予定」の2ブロックをワンクリックでクリップボードへ
 - **未来日のタスク予約** … 先の日付で登録したタスクは、その日が来るまで今日の一覧にも日報にも出てきません
 - **日付が変わると自動整理** … 前日分の日報を履歴に保存 → 完了タスクをアーカイブへ退避 → 未完了はそのまま翌日へ繰り越し
@@ -76,10 +82,14 @@ Python は [python.org](https://www.python.org/downloads/) からインストー
 | ダブルクリック | 画面右下（タスクバーのすぐ上）へ戻す |
 | 右クリック | メニュー（自動送り／ミニバーを隠す／終了 など） |
 
-### 本体ウィンドウ
+### 本体ウィンドウ（560×730px・ドラッグでサイズ変更可／位置とサイズは記憶されます）
 
-- **タスク** … 追加（下部の入力欄＋Enter）、完了、進捗メモ、`⋮` から並べ替え・複製・削除・日付変更
-- **報告** … 日報テキストを自動生成。`コピー` でクリップボードへ、`履歴へ` で保存。生成前にテキストを直接編集してもOK
+- **タスク** … 追加（下部の入力欄＋Enter）、完了、進捗メモ、`⋮` から並べ替え・複製・削除・日付変更。
+  その日に完了してアーカイブ済みのタスクは「完了済み」としてまとめて表示され、`戻す` で未完了に復帰できます
+- **カレンダー** … 月ごとの一覧。`‹ ›` で月移動、日付をクリックするとその日のタスクに切り替わります。
+  今日は青枠、選択中の日は水色枠、日報を保存した日は右上に小さな点が付きます
+- **報告** … 日報テキストを自動生成。`コピー` でクリップボードへ、`履歴へ` で保存。生成前にテキストを直接編集してもOK。
+  タスクが残っていない過去の日を開くと、保存済みの日報がそのまま表示されます
 - **履歴** … 過去の日報を日付ごとに表示・再コピー
 
 ### 日付の扱い
@@ -160,6 +170,7 @@ showing one task at a time. Click the bar to open a compact window, and generate
 progress report with one click.
 
 - Always-on-top mini bar (frameless tkinter window): toggle done, cycle tasks, drag anywhere
+- Month calendar: task names in each cell, completed ones struck through, per-month totals
 - Daily report with two blocks — today's results and tomorrow's plan (completed tasks are dropped)
 - Schedule tasks for future dates; they stay hidden until that day arrives
 - Automatic daily rollover: archive the report, clear finished tasks, carry the rest over

@@ -3,141 +3,297 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="theme-color" content="#1c1f26">
+<meta name="theme-color" content="#0e1014">
 <title>タスクボード</title>
 <style>
   :root{
-    --bg:#14161a; --panel:#1c1f26; --panel2:#232733; --line:#2e3340;
-    --tx:#e7eaf0; --tx2:#98a0b0; --accent:#4da3ff; --done:#3ddc84; --warn:#ff6b6b;
-    --r:8px;
+    --bg:#0e1014; --bg2:#141821; --panel:#171b24; --panel2:#1e232e; --panel3:#262c3a;
+    --line:#272d3a; --line2:#333b4d;
+    --tx:#eef1f6; --tx2:#9aa3b4; --tx3:#6b7488;
+    --accent:#5b9dff; --accent-dim:#1f2c44; --cyan:#39d0d8;
+    --done:#3ddc84; --done-dim:#17291f; --warn:#ff7b7b;
+    --r:12px; --r-sm:8px;
   }
   *{box-sizing:border-box; margin:0; padding:0; -webkit-user-select:none; user-select:none}
   html,body{height:100%}
   body{
-    background:var(--bg); color:var(--tx);
-    font-family:"Yu Gothic UI","Meiryo","Segoe UI",system-ui,sans-serif;
-    font-size:12.5px; line-height:1.45; overflow:hidden;
+    background:var(--bg); color:var(--tx); overflow:hidden;
+    font-family:"Yu Gothic UI","Segoe UI",system-ui,"Meiryo",sans-serif;
+    font-size:13px; line-height:1.5; -webkit-font-smoothing:antialiased;
   }
   input,textarea{font-family:inherit; -webkit-user-select:text; user-select:text}
+  button{font-family:inherit; cursor:pointer; border:none; background:none; color:inherit}
   #app{display:flex; flex-direction:column; height:100vh}
 
-  /* ---- header ---- */
-  header{padding:7px 8px 5px; background:var(--panel); border-bottom:1px solid var(--line)}
-  .drow{display:flex; align-items:center; gap:4px}
-  .dt{flex:1; text-align:center; font-size:15px; font-weight:700; letter-spacing:.5px; cursor:pointer}
-  .dt small{font-size:10px; color:var(--tx2); font-weight:400; margin-left:4px}
-  .nav{width:22px; height:22px; border:none; border-radius:6px; background:var(--panel2); color:var(--tx2); cursor:pointer; font-size:12px}
-  .nav:hover{background:#2c3140; color:var(--tx)}
-  .bar{height:4px; border-radius:3px; background:var(--panel2); margin-top:6px; overflow:hidden}
-  .bar > i{display:block; height:100%; width:0; background:var(--done); transition:width .25s}
-  .cnt{display:flex; justify-content:space-between; font-size:10px; color:var(--tx2); margin-top:3px}
+  /* ================= header ================= */
+  header{
+    padding:12px 14px 10px; background:linear-gradient(180deg,#1a1f2b 0%,var(--bg2) 100%);
+    border-bottom:1px solid var(--line);
+  }
+  .hrow{display:flex; align-items:center; gap:6px}
+  .nav{
+    width:26px; height:26px; border-radius:7px; background:var(--panel2); color:var(--tx2);
+    font-size:14px; line-height:1; display:flex; align-items:center; justify-content:center;
+    transition:.15s; flex:0 0 auto;
+  }
+  .nav:hover{background:var(--panel3); color:var(--tx)}
+  .dt{font-size:19px; font-weight:800; letter-spacing:.3px; white-space:nowrap}
+  .dt small{font-size:12px; font-weight:600; color:var(--tx2); margin-left:5px}
+  .dt.sun{color:#ff9d9d} .dt.sat{color:#9dc2ff}
+  .pill{
+    font-size:11px; padding:3px 10px; border-radius:20px; background:var(--panel2);
+    color:var(--tx2); border:1px solid var(--line); transition:.15s; white-space:nowrap;
+  }
+  .pill:hover{background:var(--panel3); color:var(--tx)}
+  .pill.on{background:var(--accent-dim); border-color:var(--accent); color:#cfe2ff}
+  .grow{flex:1}
+  .ico{
+    width:28px; height:28px; border-radius:8px; color:var(--tx3); font-size:14px;
+    display:flex; align-items:center; justify-content:center; transition:.15s; flex:0 0 auto;
+  }
+  .ico:hover{background:var(--panel2); color:var(--tx)}
 
-  /* ---- tabs ---- */
-  nav.tabs{display:flex; background:var(--panel); border-bottom:1px solid var(--line)}
-  nav.tabs button{flex:1; border:none; background:none; color:var(--tx2); padding:6px 0; font-size:11.5px; cursor:pointer; border-bottom:2px solid transparent}
-  nav.tabs button.on{color:var(--tx); border-bottom-color:var(--accent); font-weight:700}
+  .prog{margin-top:10px}
+  .bar{height:6px; border-radius:4px; background:var(--panel2); overflow:hidden}
+  .bar > i{
+    display:block; height:100%; width:0; border-radius:4px;
+    background:linear-gradient(90deg,var(--done),var(--cyan)); transition:width .3s ease;
+  }
+  .cnt{display:flex; justify-content:space-between; align-items:center; font-size:11px; color:var(--tx2); margin-top:5px}
+  .cnt b{color:var(--tx); font-weight:700; font-size:12px}
+  .cnt .fut{color:var(--accent)}
 
-  main{flex:1; overflow:auto; padding:6px}
-  main::-webkit-scrollbar{width:7px}
-  main::-webkit-scrollbar-thumb{background:#39404f; border-radius:4px}
-  .pane{display:none}
-  .pane.on{display:block}
+  /* ================= tabs ================= */
+  nav.tabs{display:flex; gap:4px; padding:8px 12px 0; background:var(--bg2); border-bottom:1px solid var(--line)}
+  nav.tabs button{
+    flex:1; padding:8px 0 9px; font-size:12.5px; color:var(--tx3); font-weight:600;
+    border-bottom:2px solid transparent; border-radius:6px 6px 0 0; transition:.15s;
+  }
+  nav.tabs button:hover{color:var(--tx2); background:#1a1f2a}
+  nav.tabs button.on{color:var(--tx); border-bottom-color:var(--accent); background:transparent}
 
-  /* ---- task ---- */
-  .task{background:var(--panel); border:1px solid var(--line); border-left:3px solid #3a4152;
-        border-radius:var(--r); padding:5px 6px; margin-bottom:5px}
-  .task.done{border-left-color:var(--done); background:#191d22}
-  .t1{display:flex; align-items:center; gap:6px}
-  .chk{flex:0 0 20px; height:20px; border-radius:50%; border:2px solid #4b5468; background:transparent;
-       cursor:pointer; color:transparent; font-size:11px; line-height:1; display:flex; align-items:center; justify-content:center; transition:.15s}
-  .chk:hover{border-color:var(--done)}
-  .task.done .chk{background:var(--done); border-color:var(--done); color:#0d1a12; font-weight:900}
-  .nm{flex:1; min-width:0; background:none; border:none; color:var(--tx); font-size:12.5px; padding:2px 0; outline:none}
-  .nm:focus{border-bottom:1px solid var(--accent)}
-  .task.done .nm{text-decoration:line-through; color:#6f7a8c}
-  .more{flex:0 0 18px; border:none; background:none; color:#5d6678; cursor:pointer; font-size:14px; line-height:1}
-  .more:hover{color:var(--tx)}
-  .t2{display:flex; align-items:center; gap:3px; padding-left:26px}
-  .arw{color:#5d6678; font-size:11px}
-  .nt{flex:1; min-width:0; background:none; border:none; color:#b9c2d2; font-size:11.5px; padding:1px 0; outline:none}
-  .nt::placeholder{color:#4c5464}
-  .nt:focus{border-bottom:1px solid var(--accent); color:var(--tx)}
-  .t3{display:none; gap:4px; padding:4px 0 1px 26px; flex-wrap:wrap; align-items:center}
+  main{flex:1; min-height:0; display:flex; flex-direction:column}
+  .pane{display:none; flex:1; min-height:0; flex-direction:column; overflow:auto; padding:12px}
+  .pane.on{display:flex}
+  .pane::-webkit-scrollbar{width:9px}
+  .pane::-webkit-scrollbar-thumb{background:#333b4d; border-radius:5px; border:2px solid var(--bg)}
+  .pane::-webkit-scrollbar-thumb:hover{background:#414b61}
+
+  /* ================= task list ================= */
+  .task{
+    position:relative; background:var(--panel); border:1px solid var(--line); border-radius:var(--r);
+    padding:10px 12px 10px 14px; margin-bottom:8px; transition:.15s; overflow:hidden;
+  }
+  .task:before{
+    content:""; position:absolute; left:0; top:0; bottom:0; width:3px; background:var(--line2); transition:.15s;
+  }
+  .task:hover{border-color:var(--line2); background:#1a1f29}
+  .task.done:before{background:var(--done)}
+  .task.done{background:#15191f}
+  .task.future{border-style:dashed; opacity:.75}
+  .task.future:before{background:var(--accent)}
+  .t1{display:flex; align-items:center; gap:10px}
+  .chk{
+    flex:0 0 22px; height:22px; border-radius:50%; border:2px solid #4b5468; background:transparent;
+    color:transparent; font-size:12px; font-weight:900; line-height:1;
+    display:flex; align-items:center; justify-content:center; transition:.15s;
+  }
+  .chk:hover{border-color:var(--done); background:rgba(61,220,132,.12)}
+  .task.done .chk{background:var(--done); border-color:var(--done); color:#0b1a11}
+  .nm{
+    flex:1; min-width:0; background:none; border:none; outline:none; color:var(--tx);
+    font-size:14px; font-weight:600; padding:2px 0; border-bottom:1px solid transparent;
+  }
+  .nm:focus{border-bottom-color:var(--accent)}
+  .task.done .nm{text-decoration:line-through; color:var(--tx3); font-weight:500}
+  .chip{
+    flex:0 0 auto; font-size:10px; font-weight:700; padding:2px 7px; border-radius:20px;
+    background:var(--accent-dim); color:#9ec5ff; border:1px solid #2d4468;
+  }
+  .more{flex:0 0 22px; height:22px; border-radius:6px; color:var(--tx3); font-size:15px; line-height:1;
+        display:flex; align-items:center; justify-content:center; transition:.15s}
+  .more:hover{background:var(--panel2); color:var(--tx)}
+  .t2{display:flex; align-items:center; gap:5px; padding-left:32px; margin-top:2px}
+  .arw{color:var(--tx3); font-size:12px; flex:0 0 auto}
+  .nt{
+    flex:1; min-width:0; background:none; border:none; outline:none; color:#b9c4d6;
+    font-size:12.5px; padding:2px 0; border-bottom:1px solid transparent;
+  }
+  .nt::placeholder{color:#515a6e}
+  .nt:focus{border-bottom-color:var(--accent); color:var(--tx)}
+  .t3{display:none; gap:6px; flex-wrap:wrap; align-items:center; padding:9px 0 2px 32px; margin-top:6px;
+      border-top:1px solid var(--line)}
   .task.open .t3{display:flex}
-  .t3 button{border:1px solid var(--line); background:var(--panel2); color:var(--tx2); border-radius:5px;
-             padding:2px 7px; font-size:10.5px; cursor:pointer}
-  .t3 button:hover{color:var(--tx); background:#2c3140}
+  .t3 button{
+    border:1px solid var(--line); background:var(--panel2); color:var(--tx2); border-radius:7px;
+    padding:4px 10px; font-size:11px; transition:.15s;
+  }
+  .t3 button:hover{background:var(--panel3); color:var(--tx)}
   .t3 .del:hover{background:var(--warn); border-color:var(--warn); color:#fff}
-  .t3 input[type=date]{background:var(--panel2); border:1px solid var(--line); border-radius:5px;
-             color:var(--tx2); font-size:10.5px; padding:1px 3px; color-scheme:dark; outline:none}
+  .t3 input[type=date]{
+    background:var(--panel2); border:1px solid var(--line); border-radius:7px; color:var(--tx2);
+    font-size:11px; padding:3px 6px; color-scheme:dark; outline:none;
+  }
   .t3 input[type=date]:focus{border-color:var(--accent); color:var(--tx)}
 
-  /* 予定（未来日）タスク */
-  .task.future{opacity:.62; border-left-style:dashed; border-left-color:#5b6580}
-  .chip{flex:0 0 auto; font-size:9.5px; color:#06121f; background:#7f8aa5; border-radius:4px;
-        padding:0 4px; margin-left:4px; font-weight:700}
-  .divider{display:flex; align-items:center; gap:5px; margin:8px 2px 5px; color:var(--tx2); font-size:10px}
-  .divider:before,.divider:after{content:""; flex:1; height:1px; background:var(--line)}
+  .task.arc{opacity:.6; background:#13161c}
+  .task.arc:before{background:#3a4457}
+  .task.arc .anm{flex:1; min-width:0; font-size:13.5px; color:var(--tx3); text-decoration:line-through;
+                 white-space:nowrap; overflow:hidden; text-overflow:ellipsis}
+  .task.arc .ant{font-size:12px; color:#5b6477}
+  .task.arc .back{flex:0 0 auto; font-size:10.5px; color:var(--tx3); border:1px solid var(--line);
+                  border-radius:7px; padding:3px 9px; transition:.15s}
+  .task.arc .back:hover{background:var(--panel2); color:var(--tx); border-color:var(--line2)}
+  .task.arc .dn2{flex:0 0 22px; height:22px; border-radius:50%; background:var(--panel3); color:var(--tx3);
+                 display:flex; align-items:center; justify-content:center; font-size:11px}
 
-  .empty{color:var(--tx2); text-align:center; padding:22px 10px; font-size:11.5px; line-height:1.8}
+  .sechead{display:flex; align-items:center; gap:8px; margin:16px 2px 8px; color:var(--tx3); font-size:11px; font-weight:700}
+  .sechead:after{content:""; flex:1; height:1px; background:var(--line)}
+  .empty{color:var(--tx3); text-align:center; padding:40px 16px; font-size:12.5px; line-height:2}
+  .empty b{display:block; color:var(--tx2); font-size:14px; margin-bottom:4px}
 
-  /* ---- add ---- */
-  .add{display:flex; gap:5px; padding:6px; background:var(--panel); border-top:1px solid var(--line)}
-  .add input{flex:1; min-width:0; background:var(--panel2); border:1px solid var(--line); border-radius:6px;
-             color:var(--tx); padding:5px 7px; font-size:12px; outline:none}
-  .add input:focus{border-color:var(--accent)}
-  .add button{border:none; background:var(--accent); color:#06121f; font-weight:800; border-radius:6px; padding:0 11px; cursor:pointer; font-size:13px}
+  /* ================= calendar ================= */
+  .calhead{display:flex; align-items:center; gap:8px; margin-bottom:10px}
+  .mlabel{font-size:16px; font-weight:800; letter-spacing:.3px; min-width:120px; text-align:center}
+  .wd{display:grid; grid-template-columns:repeat(7,1fr); gap:5px; margin-bottom:5px}
+  .wd span{text-align:center; font-size:10.5px; font-weight:700; color:var(--tx3); padding:2px 0}
+  .wd span:first-child{color:#ff9d9d} .wd span:last-child{color:#9dc2ff}
+  .grid{display:grid; grid-template-columns:repeat(7,1fr); gap:5px; grid-auto-rows:minmax(74px,1fr);
+        flex:1 1 auto; min-height:0}
+  .day{
+    background:var(--panel); border:1px solid var(--line); border-radius:10px; padding:4px 5px 5px;
+    min-height:76px; overflow:hidden; transition:.12s; display:flex; flex-direction:column; cursor:pointer;
+  }
+  .day:hover{border-color:var(--accent); background:#1a1f29}
+  .day.out{opacity:.3}
+  .day.today{border-color:var(--accent); background:#161d2b; box-shadow:inset 0 0 0 1px var(--accent)}
+  .day.sel{box-shadow:inset 0 0 0 2px var(--cyan)}
+  .dnum{display:flex; align-items:center; gap:3px; font-size:11.5px; font-weight:700; color:var(--tx2); line-height:1.4}
+  .day.sun .dnum{color:#ff9d9d} .day.sat .dnum{color:#9dc2ff}
+  .day.today .dnum{color:var(--accent)}
+  .dnum .rep{width:4px; height:4px; border-radius:50%; background:var(--tx3); margin-left:auto}
+  .evs{flex:1; min-height:0; overflow:hidden; margin-top:2px; display:flex; flex-direction:column; gap:2px}
+  .ev{
+    font-size:10px; line-height:1.35; padding:1px 5px; border-radius:4px; background:#223049;
+    color:#cfe0ff; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; border-left:2px solid var(--accent);
+  }
+  .ev.done{background:var(--done-dim); color:#87d9ab; border-left-color:var(--done); text-decoration:line-through}
+  .ev.arc{background:#1b1f27; color:#6f7a8c; border-left-color:#3a4457; text-decoration:line-through}
+  .evmore{font-size:9.5px; color:var(--tx3); padding-left:5px}
+  .dots{display:flex; gap:2px; flex-wrap:wrap; margin-top:3px}
+  .dots i{width:5px; height:5px; border-radius:50%; background:var(--accent)}
+  .dots i.d{background:var(--done)}
+  .calsum{
+    display:flex; gap:14px; align-items:center; justify-content:center; margin-top:10px; flex-wrap:wrap;
+    font-size:11.5px; color:var(--tx2); padding:8px; background:var(--panel); border:1px solid var(--line);
+    border-radius:var(--r-sm); flex:0 0 auto;
+  }
+  .calsum b{color:var(--tx); font-weight:700}
+  .calsum .g{color:var(--done)} .calsum .a{color:var(--accent)}
 
-  /* ---- report ---- */
-  .opt{display:flex; gap:8px; align-items:center; flex-wrap:wrap; margin-bottom:5px; font-size:11px; color:var(--tx2)}
-  .opt label{display:flex; align-items:center; gap:3px; cursor:pointer}
-  textarea#rep{width:100%; height:calc(100vh - 210px); min-height:110px; background:var(--panel); color:var(--tx);
-    border:1px solid var(--line); border-radius:var(--r); padding:7px; font-size:12px; line-height:1.6; resize:none; outline:none}
+  /* ================= report ================= */
+  .opt{display:flex; gap:14px; align-items:center; flex-wrap:wrap; margin-bottom:10px; font-size:11.5px; color:var(--tx2)}
+  .opt label{display:flex; align-items:center; gap:5px; cursor:pointer}
+  .opt input{accent-color:var(--accent)}
+  textarea#rep{
+    flex:1; min-height:160px; width:100%; background:var(--panel); color:var(--tx);
+    border:1px solid var(--line); border-radius:var(--r); padding:12px 14px; font-size:13px;
+    line-height:1.75; resize:none; outline:none; font-family:inherit;
+  }
   textarea#rep:focus{border-color:var(--accent)}
-  .rowbtn{display:flex; gap:5px; margin-top:6px}
-  .rowbtn button{flex:1; border:none; border-radius:6px; padding:7px 0; font-size:12px; font-weight:700; cursor:pointer}
+  .rowbtn{display:flex; gap:8px; margin-top:10px; flex:0 0 auto}
+  .rowbtn button{flex:1; border-radius:9px; padding:11px 0; font-size:13px; font-weight:700; transition:.15s}
   #copy{background:var(--accent); color:#06121f}
+  #copy:hover{background:#7ab0ff}
   #copy.ok{background:var(--done)}
-  .sub{background:var(--panel2); color:var(--tx2); border:1px solid var(--line) !important}
-  .sub:hover{color:var(--tx)}
+  .sub{background:var(--panel2); color:var(--tx2); border:1px solid var(--line)}
+  .sub:hover{background:var(--panel3); color:var(--tx)}
 
-  /* ---- history ---- */
-  .h{background:var(--panel); border:1px solid var(--line); border-radius:var(--r); padding:6px 7px; margin-bottom:5px}
-  .h .hd{display:flex; align-items:center; gap:6px; font-size:11.5px; font-weight:700}
-  .h .hd span{flex:1; color:var(--accent)}
-  .h .hd button{border:none; background:none; color:#5d6678; cursor:pointer; font-size:11px}
-  .h .hd button:hover{color:var(--tx)}
-  .h pre{margin-top:4px; font-size:11px; color:#b9c2d2; white-space:pre-wrap; word-break:break-all;
-         max-height:76px; overflow:hidden; font-family:inherit}
+  /* ================= history ================= */
+  .h{background:var(--panel); border:1px solid var(--line); border-radius:var(--r); padding:10px 12px; margin-bottom:8px; transition:.15s}
+  .h:hover{border-color:var(--line2)}
+  .hd{display:flex; align-items:center; gap:8px; font-size:13px; font-weight:700}
+  .hd span{flex:1; color:var(--accent)}
+  .hd button{color:var(--tx3); font-size:11px; padding:3px 8px; border-radius:6px; transition:.15s}
+  .hd button:hover{background:var(--panel2); color:var(--tx)}
+  .h pre{
+    margin-top:7px; font-size:11.5px; color:#aab4c6; white-space:pre-wrap; word-break:break-all;
+    max-height:70px; overflow:hidden; font-family:inherit; line-height:1.6;
+  }
   .h.open pre{max-height:none}
-  .toast{position:fixed; left:50%; bottom:12px; transform:translateX(-50%); background:var(--done); color:#0d1a12;
-         padding:5px 14px; border-radius:20px; font-size:11.5px; font-weight:700; opacity:0; pointer-events:none; transition:.2s}
-  .toast.on{opacity:1}
+
+  /* ================= add bar ================= */
+  .add{display:flex; gap:8px; padding:10px 12px; background:var(--bg2); border-top:1px solid var(--line)}
+  .add input{
+    flex:1; min-width:0; background:var(--panel); border:1px solid var(--line); border-radius:9px;
+    color:var(--tx); padding:10px 12px; font-size:13px; outline:none; transition:.15s;
+  }
+  .add input:focus{border-color:var(--accent); background:var(--panel2)}
+  .add button{
+    background:var(--accent); color:#06121f; font-weight:800; border-radius:9px; padding:0 18px; font-size:17px;
+    transition:.15s;
+  }
+  .add button:hover{background:#7ab0ff}
+
+  .toast{
+    position:fixed; left:50%; bottom:70px; transform:translateX(-50%) translateY(8px);
+    background:var(--done); color:#0b1a11; padding:8px 18px; border-radius:20px; font-size:12px;
+    font-weight:700; opacity:0; pointer-events:none; transition:.22s;
+  }
+  .toast.on{opacity:1; transform:translateX(-50%) translateY(0)}
+
+  /* 狭いウィンドウではカレンダーをドット表示に切り替える */
+  @media (max-width:430px){
+    .dt{font-size:16px}
+    .day{min-height:52px}
+    .ev{display:none}
+    .evmore{display:none}
+    .pane{padding:9px}
+    .task{padding:8px 10px 8px 12px}
+  }
+  @media (min-width:430px){ .dots{display:none} }
 </style>
 </head>
 <body>
 <div id="app">
   <header>
-    <div class="drow">
+    <div class="hrow">
       <button class="nav" id="prev">&lsaquo;</button>
-      <div class="dt" id="dt" title="クリックで今日に戻す"></div>
+      <div class="dt" id="dt"></div>
       <button class="nav" id="next">&rsaquo;</button>
-      <button class="nav" id="minibtn" title="ミニバー（常に最前面）を表示">&#9636;</button>
+      <button class="pill" id="todaybtn">今日</button>
+      <div class="grow"></div>
+      <button class="ico" id="minibtn" title="ミニバーを表示">&#9647;</button>
     </div>
-    <div class="bar"><i id="barfill"></i></div>
-    <div class="cnt"><span id="cnt">0 / 0 完了</span><span id="pct">0%</span></div>
+    <div class="prog">
+      <div class="bar"><i id="barfill"></i></div>
+      <div class="cnt"><span id="cnt"></span><span id="pct"></span></div>
+    </div>
   </header>
 
   <nav class="tabs">
     <button data-p="task" class="on">タスク</button>
+    <button data-p="cal">カレンダー</button>
     <button data-p="rep">報告</button>
     <button data-p="hist">履歴</button>
   </nav>
 
   <main>
-    <div class="pane on" id="p-task"><div id="list"></div></div>
+    <section class="pane on" id="p-task"><div id="list"></div></section>
 
-    <div class="pane" id="p-rep">
+    <section class="pane" id="p-cal">
+      <div class="calhead">
+        <button class="nav" id="mprev">&lsaquo;</button>
+        <div class="mlabel" id="mlabel"></div>
+        <button class="nav" id="mnext">&rsaquo;</button>
+        <button class="pill" id="mtoday">今月</button>
+      </div>
+      <div class="wd"><span>日</span><span>月</span><span>火</span><span>水</span><span>木</span><span>金</span><span>土</span></div>
+      <div class="grid" id="grid"></div>
+      <div class="calsum" id="calsum"></div>
+    </section>
+
+    <section class="pane" id="p-rep">
       <div class="opt">
         <label><input type="checkbox" id="onlyDone">完了のみ</label>
         <label><input type="checkbox" id="autoDone">完了に「→完了」</label>
@@ -149,9 +305,9 @@
         <button id="regen" class="sub">再生成</button>
         <button id="save" class="sub">履歴へ</button>
       </div>
-    </div>
+    </section>
 
-    <div class="pane" id="p-hist"><div id="hlist"></div></div>
+    <section class="pane" id="p-hist"><div id="hlist"></div></section>
   </main>
 
   <div class="add" id="addbar">
@@ -163,23 +319,24 @@
 
 <script>
 var $ = function(s){ return document.querySelector(s); };
-var D = {tasks:[], history:[], settings:{onlyDone:false, autoDone:true}};
-var cur = new Date();
-var saveTimer = null;
-var lastToday = '';
+var D = {tasks:[], history:[], archive:[], settings:{}};
+var cur = new Date();                 // 表示中の日付
+var calM = new Date();                // カレンダーの表示月
+var saveTimer = null, lastToday = '';
 
-/* ---------- 保存 / 読込 ---------- */
+/* ---------------- 保存 / 読込 ---------------- */
 function load(){
   fetch('/api/data').then(function(r){ return r.json(); }).then(function(d){
     D = d || D;
     if(!D.tasks) D.tasks = [];
     if(!D.history) D.history = [];
+    if(!D.archive) D.archive = [];
     if(!D.settings) D.settings = {};
     if(D.settings.autoDone === undefined) D.settings.autoDone = true;
     if(D.settings.nextDay === undefined) D.settings.nextDay = true;
     $('#onlyDone').checked = !!D.settings.onlyDone;
     $('#autoDone').checked = !!D.settings.autoDone;
-    $('#nextDay').checked = !!D.settings.nextDay;
+    $('#nextDay').checked  = !!D.settings.nextDay;
     render();
   }).catch(function(){ render(); });
 }
@@ -187,35 +344,32 @@ function save(){
   clearTimeout(saveTimer);
   saveTimer = setTimeout(function(){
     saveTimer = null;
-    fetch('/api/data',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(D)}).catch(function(){});
+    fetch('/api/data',{method:'POST',headers:{'Content-Type':'application/json'},
+                       body:JSON.stringify(D)}).catch(function(){});
   }, 300);
 }
 setInterval(function(){ fetch('/api/ping').catch(function(){}); }, 30000);
 
-/* --- 本体ウィンドウをサーバに登録（ミニバーから前面化するため） --- */
+/* 本体ウィンドウをサーバに登録（ミニバーから前面化するため） */
 fetch('/api/win/setup', {method:'POST', headers:{'Content-Type':'application/json'},
   body:JSON.stringify({role:'main', title:document.title, dpr:window.devicePixelRatio||1})}).catch(function(){});
 
-/* --- ミニバー側の操作を取り込む（入力中は触らない） --- */
+/* ミニバー側の操作と日付変更を取り込む（入力中は触らない） */
 setInterval(function(){
+  var tk = key(new Date());
+  if(tk !== lastToday){
+    if(key(cur) === lastToday){ cur = new Date(); calM = new Date(); drawDate(); render(); }
+    lastToday = tk;
+  }
   if(saveTimer) return;
   var a = document.activeElement;
   if(a && (a.tagName === 'INPUT' || a.tagName === 'TEXTAREA')) return;
-  /* 日付が変わったら、今日を見ていた場合だけ自動で今日へ送る */
-  var tk = key(new Date());
-  if(tk !== lastToday){
-    if(key(cur) === lastToday){ cur = new Date(); drawDate(); render(); }
-    lastToday = tk;
-  }
   fetch('/api/data').then(function(r){ return r.json(); }).then(function(d){
     if(!d || !d.tasks) return;
-    /* 日付繰り越しで自動保存された日報を取り込む */
-    if(d.history && JSON.stringify(d.history) !== JSON.stringify(D.history)){
-      D.history = d.history;
-      if($('#p-hist').classList.contains('on')) renderHist();
-    }
-    if(JSON.stringify(d.tasks) === JSON.stringify(D.tasks)) return;
-    D.tasks = d.tasks;
+    if(JSON.stringify(d.tasks) === JSON.stringify(D.tasks) &&
+       JSON.stringify(d.history || []) === JSON.stringify(D.history) &&
+       JSON.stringify(d.archive || []) === JSON.stringify(D.archive)) return;
+    D.tasks = d.tasks; D.history = d.history || []; D.archive = d.archive || [];
     render();
   }).catch(function(){});
 }, 2500);
@@ -224,22 +378,28 @@ $('#minibtn').onclick = function(){
   fetch('/api/win/mini', {method:'POST', headers:{'Content-Type':'application/json'}, body:'{}'}).catch(function(){});
 };
 
-/* ---------- 日付 ---------- */
+/* ---------------- 日付 ---------------- */
 var WD = ['日','月','火','水','木','金','土'];
 function fmt(d){ return '<' + (d.getMonth()+1) + '/' + d.getDate() + '>'; }
 function key(d){
-  var m = ('0'+(d.getMonth()+1)).slice(-2), dd = ('0'+d.getDate()).slice(-2);
-  return d.getFullYear() + '-' + m + '-' + dd;
+  return d.getFullYear() + '-' + ('0'+(d.getMonth()+1)).slice(-2) + '-' + ('0'+d.getDate()).slice(-2);
 }
+function parseK(k){ var p = String(k).split('-'); return new Date(+p[0], +p[1]-1, +p[2]); }
+function todayK(){ return key(new Date()); }
+function curK(){ return key(cur); }
+function shortD(iso){ var p = String(iso).split('-'); return (+p[1]) + '/' + (+p[2]); }
+
 function drawDate(){
-  $('#dt').textContent = fmt(cur);
+  var el = $('#dt');
+  el.textContent = (cur.getMonth()+1) + '月' + cur.getDate() + '日';
   var s = document.createElement('small');
   s.textContent = '(' + WD[cur.getDay()] + ')';
-  $('#dt').appendChild(s);
-  var isToday = (key(cur) === key(new Date()));
+  el.appendChild(s);
+  el.className = 'dt' + (cur.getDay() === 0 ? ' sun' : cur.getDay() === 6 ? ' sat' : '');
+  var isToday = (curK() === todayK());
+  $('#todaybtn').classList.toggle('on', !isToday);
   $('#newt').placeholder = isToday ? 'タスクを追加（Enter）'
                                    : (cur.getMonth()+1) + '/' + cur.getDate() + ' のタスクを追加（Enter）';
-  $('#dt').style.color = isToday ? '' : 'var(--accent)';
 }
 function goDate(n){
   if(n === 0) cur = new Date(); else cur.setDate(cur.getDate() + n);
@@ -247,16 +407,12 @@ function goDate(n){
 }
 $('#prev').onclick = function(){ goDate(-1); };
 $('#next').onclick = function(){ goDate(1); };
-$('#dt').onclick   = function(){ goDate(0); };
+$('#todaybtn').onclick = function(){ goDate(0); };
+$('#dt').onclick = function(){ goDate(0); };
 
-/* ---------- タスク ---------- */
+/* ---------------- タスク ---------------- */
 function uid(){ return Math.random().toString(36).slice(2,9); }
-
-/* 日付ヘルパ：date が無い＝ずっと前から有効／date > 表示日 = まだ出てこない「予定」 */
-function todayK(){ return key(new Date()); }
-function curK(){ return key(cur); }
 function isFuture(t, k){ return !!(t.date && t.date > k); }
-function shortD(iso){ var p = String(iso).split('-'); return (+p[1]) + '/' + (+p[2]); }
 function visibleTasks(){
   var k = curK();
   return D.tasks.filter(function(t){ return !isFuture(t, k); });
@@ -274,11 +430,12 @@ function row(t, i){
       '<button class="more">&#8942;</button>' +
     '</div>' +
     '<div class="t2"><span class="arw">&rarr;</span>' +
-      '<input class="nt" placeholder="進捗（着手／細分化中／完了 など）"></div>' +
+      '<input class="nt" placeholder="進捗メモ（着手／確認中／完了 など）"></div>' +
     '<div class="t3">' +
       '<button class="up">&uarr;</button><button class="dn">&darr;</button>' +
-      '<button class="dup">複製</button><button class="del">削除</button>' +
+      '<button class="dup">複製</button>' +
       '<input type="date" class="dd"><button class="td">今日</button>' +
+      '<button class="del">削除</button>' +
     '</div>';
   var nm = el.querySelector('.nm'), nt = el.querySelector('.nt');
   var chip = el.querySelector('.chip'), dd = el.querySelector('.dd');
@@ -296,13 +453,38 @@ function row(t, i){
   nt.onkeydown = function(e){ if(e.key === 'Enter') e.target.blur(); };
   dd.onchange = function(e){ t.date = e.target.value || todayK(); save(); render(); };
   el.querySelector('.td').onclick = function(){ t.date = todayK(); save(); render(); };
-  el.querySelector('.up').onclick  = function(){ if(i > 0){ D.tasks.splice(i-1, 0, D.tasks.splice(i,1)[0]); save(); render(); } };
-  el.querySelector('.dn').onclick  = function(){ if(i < D.tasks.length-1){ D.tasks.splice(i+1, 0, D.tasks.splice(i,1)[0]); save(); render(); } };
+  el.querySelector('.up').onclick = function(){ if(i > 0){ D.tasks.splice(i-1, 0, D.tasks.splice(i,1)[0]); save(); render(); } };
+  el.querySelector('.dn').onclick = function(){ if(i < D.tasks.length-1){ D.tasks.splice(i+1, 0, D.tasks.splice(i,1)[0]); save(); render(); } };
   el.querySelector('.dup').onclick = function(){
     D.tasks.splice(i+1, 0, {id:uid(), name:t.name, note:t.note, date:t.date, done:false, open:false});
     save(); render();
   };
   el.querySelector('.del').onclick = function(){ D.tasks.splice(i,1); save(); render(); };
+  return el;
+}
+
+function arcRow(a){
+  var el = document.createElement('div');
+  el.className = 'task done arc';
+  el.innerHTML =
+    '<div class="t1">' +
+      '<span class="dn2">&#10003;</span>' +
+      '<span class="anm"></span>' +
+      '<button class="back" title="未完了に戻す">戻す</button>' +
+    '</div>' +
+    '<div class="t2"><span class="arw">&rarr;</span><span class="ant"></span></div>';
+  el.querySelector('.anm').textContent = a.name || '';
+  var note = (a.note || '').trim();
+  if(note) el.querySelector('.ant').textContent = note;
+  else el.querySelector('.t2').style.display = 'none';
+  el.querySelector('.back').onclick = function(){
+    fetch('/api/patch', {method:'POST', headers:{'Content-Type':'application/json'},
+      body:JSON.stringify({op:'restore', id:a.id})})
+      .then(function(){ return fetch('/api/data'); })
+      .then(function(r){ return r.json(); })
+      .then(function(d){ D = d; render(); toast('未完了に戻しました'); })
+      .catch(function(){});
+  };
   return el;
 }
 
@@ -312,22 +494,34 @@ function render(){
   var k = curK(), vis = [], fut = [];
   D.tasks.forEach(function(t, i){ (isFuture(t, k) ? fut : vis).push([t, i]); });
 
-  if(!vis.length){
-    var msg = !D.tasks.length ? 'タスクがありません<br>下の欄から追加してください'
-            : (fut.length ? 'この日のタスクはありません<br>下は先の日付に登録された予定です'
-                          : 'この日のタスクはありません');
+  var arc = D.archive.filter(function(a){ return (a.date || '') === k && (a.name || '').trim(); });
+
+  if(!vis.length && !arc.length){
+    var msg = !D.tasks.length
+      ? '<b>タスクがありません</b>下の欄から追加してください'
+      : (fut.length ? '<b>この日のタスクはありません</b>下は先の日付に登録された予定です'
+                    : '<b>この日のタスクはありません</b>');
     L.innerHTML = '<div class="empty">' + msg + '</div>';
   }
   vis.forEach(function(p){ L.appendChild(row(p[0], p[1])); });
+  if(arc.length){
+    var ah = document.createElement('div');
+    ah.className = 'sechead';
+    ah.appendChild(document.createTextNode('完了済み ' + arc.length + '件（この日に登録）'));
+    L.appendChild(ah);
+    arc.forEach(function(a){ L.appendChild(arcRow(a)); });
+  }
   if(fut.length){
-    var dv = document.createElement('div');
-    dv.className = 'divider';
-    dv.appendChild(document.createTextNode('予定 ' + fut.length + '件'));
-    L.appendChild(dv);
+    var h = document.createElement('div');
+    h.className = 'sechead';
+    h.appendChild(document.createTextNode('予定 ' + fut.length + '件'));
+    L.appendChild(h);
     fut.forEach(function(p){ L.appendChild(row(p[0], p[1])); });
   }
   updateCount();
   buildReport();
+  renderCal();
+  if($('#p-hist').classList.contains('on')) renderHist();
 }
 
 function updateCount(){
@@ -336,7 +530,8 @@ function updateCount(){
   var done = vis.filter(function(t){ return t.done; }).length;
   var fut = D.tasks.length - all;
   var p = all ? Math.round(done / all * 100) : 0;
-  $('#cnt').textContent = done + ' / ' + all + ' 完了' + (fut ? '　予定' + fut : '');
+  $('#cnt').innerHTML = '<b>' + done + ' / ' + all + '</b> 完了' +
+                        (fut ? ' <span class="fut">・予定 ' + fut + '</span>' : '');
   $('#pct').textContent = p + '%';
   $('#barfill').style.width = p + '%';
 }
@@ -347,12 +542,95 @@ function addTask(){
   D.tasks.push({id:uid(), name:v, note:'', done:false, date:curK()});
   $('#newt').value = '';
   save(); render();
-  document.querySelector('main').scrollTop = 999999;
+  $('#p-task').scrollTop = 999999;
 }
 $('#addb').onclick = addTask;
 $('#newt').onkeydown = function(e){ if(e.key === 'Enter') addTask(); };
 
-/* ---------- 報告 ---------- */
+/* ---------------- カレンダー ---------------- */
+function dayItems(k){
+  /* その日に登録されたタスク（未完了・完了）＋その日付のアーカイブ済みタスク */
+  var out = [];
+  D.tasks.forEach(function(t){
+    if((t.date || '') === k && (t.name || '').trim()) out.push({name:t.name, done:!!t.done, arc:false});
+  });
+  D.archive.forEach(function(t){
+    if((t.date || '') === k && (t.name || '').trim()) out.push({name:t.name, done:true, arc:true});
+  });
+  return out;
+}
+
+function renderCal(){
+  var g = $('#grid');
+  g.innerHTML = '';
+  var y = calM.getFullYear(), m = calM.getMonth();
+  $('#mlabel').textContent = y + '年 ' + (m+1) + '月';
+  $('#mtoday').classList.toggle('on', !(y === new Date().getFullYear() && m === new Date().getMonth()));
+
+  var first = new Date(y, m, 1);
+  var start = new Date(y, m, 1 - first.getDay());
+  var days = new Date(y, m + 1, 0).getDate();
+  var cells = Math.ceil((first.getDay() + days) / 7) * 7;   // 必要な週数だけ（5週 or 6週）
+  var tk = todayK(), sk = curK();
+  var mDone = 0, mOpen = 0, mPlan = 0;
+
+  for(var i = 0; i < cells; i++){
+    var d = new Date(start.getFullYear(), start.getMonth(), start.getDate() + i);
+    var k = key(d), inM = (d.getMonth() === m);
+    var cell = document.createElement('div');
+    cell.className = 'day' + (inM ? '' : ' out') +
+                     (k === tk ? ' today' : '') + (k === sk ? ' sel' : '') +
+                     (d.getDay() === 0 ? ' sun' : d.getDay() === 6 ? ' sat' : '');
+    var items = dayItems(k);
+    if(inM){
+      items.forEach(function(it){
+        if(it.done) mDone++; else if(k > tk) mPlan++; else mOpen++;
+      });
+    }
+    var head = '<div class="dnum">' + d.getDate() +
+               (hasReport(k) ? '<i class="rep" title="日報あり"></i>' : '') + '</div>';
+    var evs = '<div class="evs">';
+    items.slice(0,2).forEach(function(it){
+      evs += '<div class="ev' + (it.arc ? ' arc' : it.done ? ' done' : '') + '">' + esc(it.name) + '</div>';
+    });
+    if(items.length > 2) evs += '<div class="evmore">+' + (items.length - 2) + '</div>';
+    evs += '</div>';
+    var dots = '<div class="dots">';
+    items.slice(0,8).forEach(function(it){ dots += '<i class="' + (it.done ? 'd' : '') + '"></i>'; });
+    dots += '</div>';
+    cell.innerHTML = head + evs + dots;
+    (function(dd){
+      cell.onclick = function(){
+        cur = new Date(dd.getFullYear(), dd.getMonth(), dd.getDate());
+        calM = new Date(dd.getFullYear(), dd.getMonth(), 1);
+        drawDate(); render(); showTab('task');
+      };
+    })(d);
+    g.appendChild(cell);
+  }
+  $('#calsum').innerHTML =
+    '<span><b class="g">' + mDone + '</b> 完了</span>' +
+    '<span><b>' + mOpen + '</b> 未完了</span>' +
+    '<span><b class="a">' + mPlan + '</b> 予定</span>' +
+    '<span style="color:var(--tx3)">' + (m+1) + '月の合計 ' + (mDone+mOpen+mPlan) + ' 件</span>';
+}
+function hasReport(k){
+  for(var i = 0; i < D.history.length; i++){ if(D.history[i].date === k) return true; }
+  return false;
+}
+function esc(s){
+  return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+}
+function goMonth(n){
+  if(n === 0) calM = new Date();
+  else calM = new Date(calM.getFullYear(), calM.getMonth() + n, 1);
+  renderCal();
+}
+$('#mprev').onclick = function(){ goMonth(-1); };
+$('#mnext').onclick = function(){ goMonth(1); };
+$('#mtoday').onclick = function(){ goMonth(0); };
+
+/* ---------------- 報告 ---------------- */
 function buildReport(){
   var only = $('#onlyDone').checked, auto = $('#autoDone').checked;
   var lines = [];
@@ -368,32 +646,36 @@ function buildReport(){
   });
   var out = fmt(cur) + '\n' + lines.join('\n');
 
-  /* 翌日ブロック：当日に完了したものは外し、翌日ぶんの予定を足す */
   if($('#nextDay').checked){
     var nx = new Date(cur.getTime());
     nx.setDate(nx.getDate() + 1);
     var nk = key(nx), nl = [];
     D.tasks.forEach(function(t){
       var name = (t.name || '').trim();
-      if(!name || t.done) return;          // 完了ぶんは翌日に持ち越さない
-      if(t.date && t.date > nk) return;    // 翌日より先の予定はまだ入れない
+      if(!name || t.done) return;
+      if(t.date && t.date > nk) return;
       nl.push('・' + name);
     });
     out += '\n\n' + fmt(nx) + '\n' + nl.join('\n');
+  }
+  if(!lines.length){
+    /* その日のタスクが残っていない過去日は、保存済みの日報を表示する */
+    for(var i = 0; i < D.history.length; i++){
+      if(D.history[i].date === curK()){ out = D.history[i].text; break; }
+    }
   }
   $('#rep').value = out;
 }
 $('#regen').onclick = buildReport;
 $('#onlyDone').onchange = function(){ D.settings.onlyDone = $('#onlyDone').checked; save(); buildReport(); };
 $('#autoDone').onchange = function(){ D.settings.autoDone = $('#autoDone').checked; save(); buildReport(); };
-$('#nextDay').onchange = function(){ D.settings.nextDay = $('#nextDay').checked; save(); buildReport(); };
+$('#nextDay').onchange  = function(){ D.settings.nextDay  = $('#nextDay').checked;  save(); buildReport(); };
 
 function toast(msg){
   var t = $('#toast');
   t.textContent = msg; t.classList.add('on');
-  setTimeout(function(){ t.classList.remove('on'); }, 1300);
+  setTimeout(function(){ t.classList.remove('on'); }, 1400);
 }
-
 function copyText(txt){
   return navigator.clipboard.writeText(txt).then(function(){ return true; }).catch(function(){
     var ta = document.createElement('textarea');
@@ -407,25 +689,25 @@ $('#copy').onclick = function(){
     var b = $('#copy');
     b.textContent = ok ? 'コピーしました' : 'コピー失敗';
     b.classList.add('ok');
-    setTimeout(function(){ b.textContent = 'コピー'; b.classList.remove('ok'); }, 1200);
+    setTimeout(function(){ b.textContent = 'コピー'; b.classList.remove('ok'); }, 1300);
   });
 };
 $('#save').onclick = function(){
-  var k = key(cur), txt = $('#rep').value, found = -1;
+  var k = curK(), txt = $('#rep').value, found = -1;
   D.history.forEach(function(h, i){ if(h.date === k) found = i; });
   if(found >= 0){ D.history[found].text = txt; }
   else { D.history.unshift({date:k, label:fmt(cur), text:txt}); }
   D.history.sort(function(a,b){ return a.date < b.date ? 1 : -1; });
-  D.history = D.history.slice(0,120);
-  save(); renderHist(); toast('履歴に保存しました');
+  D.history = D.history.slice(0,200);
+  save(); renderHist(); renderCal(); toast('履歴に保存しました');
 };
 
-/* ---------- 履歴 ---------- */
+/* ---------------- 履歴 ---------------- */
 function renderHist(){
   var L = $('#hlist');
   L.innerHTML = '';
   if(!D.history.length){
-    L.innerHTML = '<div class="empty">履歴はまだありません<br>「報告」タブの〈履歴へ〉で保存できます</div>';
+    L.innerHTML = '<div class="empty"><b>履歴はまだありません</b>「報告」タブの〈履歴へ〉で保存できます<br>日付が変わったときにも自動で保存されます</div>';
     return;
   }
   D.history.forEach(function(h, i){
@@ -433,27 +715,30 @@ function renderHist(){
     el.className = 'h';
     el.innerHTML = '<div class="hd"><span></span>' +
       '<button class="c">コピー</button><button class="o">開く</button><button class="d">削除</button></div><pre></pre>';
-    el.querySelector('span').textContent = h.label || h.date;
+    var wd = '';
+    try{ wd = '（' + WD[parseK(h.date).getDay()] + '）'; }catch(e){}
+    el.querySelector('span').textContent = (h.label || h.date) + wd;
     el.querySelector('pre').textContent = h.text;
     el.querySelector('.c').onclick = function(){ copyText(h.text).then(function(){ toast('コピーしました'); }); };
     el.querySelector('.o').onclick = function(){ el.classList.toggle('open'); };
-    el.querySelector('.d').onclick = function(){ D.history.splice(i,1); save(); renderHist(); };
+    el.querySelector('.d').onclick = function(){ D.history.splice(i,1); save(); renderHist(); renderCal(); };
     L.appendChild(el);
   });
 }
 
-/* ---------- タブ ---------- */
+/* ---------------- タブ ---------------- */
 var tabs = document.querySelectorAll('nav.tabs button');
+function showTab(name){
+  Array.prototype.forEach.call(tabs, function(x){ x.classList.toggle('on', x.dataset.p === name); });
+  Array.prototype.forEach.call(document.querySelectorAll('.pane'), function(x){ x.classList.remove('on'); });
+  $('#p-' + name).classList.add('on');
+  $('#addbar').style.display = (name === 'task') ? 'flex' : 'none';
+  if(name === 'rep') buildReport();
+  if(name === 'hist') renderHist();
+  if(name === 'cal') renderCal();
+}
 Array.prototype.forEach.call(tabs, function(b){
-  b.onclick = function(){
-    Array.prototype.forEach.call(tabs, function(x){ x.classList.remove('on'); });
-    Array.prototype.forEach.call(document.querySelectorAll('.pane'), function(x){ x.classList.remove('on'); });
-    b.classList.add('on');
-    $('#p-' + b.dataset.p).classList.add('on');
-    $('#addbar').style.display = (b.dataset.p === 'task') ? 'flex' : 'none';
-    if(b.dataset.p === 'rep') buildReport();
-    if(b.dataset.p === 'hist') renderHist();
-  };
+  b.onclick = function(){ showTab(b.dataset.p); };
 });
 
 lastToday = key(new Date());
